@@ -1,5 +1,6 @@
 package com.rogo.spending.tracker.entity
 
+import com.rogo.spending.tracker.dto.CreateSpendingRequest
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
@@ -27,7 +28,21 @@ data class Spending(
     @JoinColumn(name = "source_id", nullable = false)
     val source: Source,
     @CreationTimestamp val createdAt: Instant? = null,
-)
+) {
+    companion object {
+        fun from(
+            request: CreateSpendingRequest,
+            category: Category,
+            source: Source,
+        ): Spending =
+            Spending(
+                amount = request.amount,
+                description = request.description,
+                category = category,
+                source = source,
+            )
+    }
+}
 
 @Repository
 interface SpendingRepository : JpaRepository<Spending, String>

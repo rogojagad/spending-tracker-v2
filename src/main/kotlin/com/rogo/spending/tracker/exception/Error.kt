@@ -14,6 +14,7 @@ enum class Error(
     INVALID_CATEGORY_OR_SOURCE_ID("STEC0002", "Invalid category or source id"),
     CATEGORY_NOT_FOUND("STEC0003", "Invalid category id"),
     SOURCE_NOT_FOUND("STEC0004", "Invalid source id"),
+    CREATED_AT_START_DATE_IS_AFTER_END_DATE("STEC0005", "Created at start date is after end date"),
 
     // System Error
     INTERNAL_ERROR("STES0001", "Internal server error"),

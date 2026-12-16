@@ -7,13 +7,13 @@ import com.rogo.spending.tracker.entity.Spending
 import com.rogo.spending.tracker.entity.SpendingRepository
 import com.rogo.spending.tracker.exception.Error
 import com.rogo.spending.tracker.exception.SpendingTrackerException
-import com.rogo.spending.tracker.util.validator.spending.SpendingBulkValidator
+import com.rogo.spending.tracker.util.validator.spending.BulkCreateSpendingValidator
 import org.springframework.stereotype.Service
 
 @Service
 class SpendingService(
     private val spendingRepository: SpendingRepository,
-    private val spendingBulkValidator: SpendingBulkValidator,
+    private val spendingBulkValidator: BulkCreateSpendingValidator,
     private val sourceRepository: SourceRepository,
     private val categoryRepository: CategoryRepository,
 ) {

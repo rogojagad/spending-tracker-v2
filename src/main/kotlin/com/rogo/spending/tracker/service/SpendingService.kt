@@ -1,13 +1,17 @@
 package com.rogo.spending.tracker.service
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
+import com.rogo.spending.tracker.dto.GetManySpendingsRequest
 import com.rogo.spending.tracker.entity.CategoryRepository
+import com.rogo.spending.tracker.entity.GetManySpendingProjection
 import com.rogo.spending.tracker.entity.SourceRepository
 import com.rogo.spending.tracker.entity.Spending
 import com.rogo.spending.tracker.entity.SpendingRepository
 import com.rogo.spending.tracker.exception.Error
 import com.rogo.spending.tracker.exception.SpendingTrackerException
-import com.rogo.spending.tracker.util.validator.spending.BulkCreateSpendingValidator
+import com.rogo.spending.tracker.util.validator.bulkcreate.BulkCreateSpendingValidator
+import com.rogo.spending.tracker.util.validator.getmany.GetManySpendingsValidator
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 
 @Service
@@ -16,22 +20,36 @@ class SpendingService(
     private val spendingBulkValidator: BulkCreateSpendingValidator,
     private val sourceRepository: SourceRepository,
     private val categoryRepository: CategoryRepository,
+    private val getManySpendingsValidator: GetManySpendingsValidator,
 ) {
     fun createMany(createSpendingRequests: List<CreateSpendingRequest>): List<Spending> {
-        val result = spendingBulkValidator.validate(createSpendingRequests)
-        if (!result.isOK()) throw SpendingTrackerException(Error.INVALID_CATEGORY_OR_SOURCE_ID)
+        val validationResult = spendingBulkValidator.validate(createSpendingRequests)
+        if (validationResult.isFailed()) {
+            throw SpendingTrackerException(
+                Error.INVALID_CREATE_SPENDING_INPUT,
+                details = validationResult.errors,
+            )
+        }
 
         return spendingRepository.saveAll(
             createSpendingRequests.map {
-                val source = sourceRepository.findById(it.sourceId).orElseThrow { throw SpendingTrackerException(Error.SOURCE_NOT_FOUND) }
-                val category =
-                    categoryRepository
-                        .findById(
-                            it.categoryId,
-                        ).orElseThrow { throw SpendingTrackerException(Error.CATEGORY_NOT_FOUND) }
+                val source = sourceRepository.findByIdOrNull(it.sourceId)!!
+                val category = categoryRepository.findByIdOrNull(it.categoryId)!!
 
                 Spending.from(it, category, source)
             },
         )
+    }
+
+    fun getMany(request: GetManySpendingsRequest): List<GetManySpendingProjection> {
+        val validationResult = getManySpendingsValidator.validate(request)
+        if (validationResult.isFailed()) {
+            throw SpendingTrackerException(
+                Error.INVALID_GET_SPENDING_PARAMS,
+                details = validationResult.errors,
+            )
+        }
+
+        return spendingRepository.getMany(request)
     }
 }

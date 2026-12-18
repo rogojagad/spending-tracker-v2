@@ -1,10 +1,8 @@
-package com.rogo.spending.tracker.util.validator.spending
+package com.rogo.spending.tracker.util.validator.bulkcreate
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
 import com.rogo.spending.tracker.entity.CategoryRepository
 import com.rogo.spending.tracker.entity.SourceRepository
-import com.rogo.spending.tracker.util.validator.CategoryValidator
-import com.rogo.spending.tracker.util.validator.SourceValidator
 import com.rogo.spending.tracker.util.validator.ValidationResult
 import com.rogo.spending.tracker.util.validator.Validator
 import org.springframework.stereotype.Component

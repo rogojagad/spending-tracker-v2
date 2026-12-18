@@ -4,6 +4,8 @@ import com.rogo.spending.tracker.entity.configuration.GetPaydaysDateRangeQueryPa
 import com.rogo.spending.tracker.entity.configuration.Payday
 import com.rogo.spending.tracker.entity.configuration.PaydayRepository
 import com.rogo.spending.tracker.entity.configuration.getPaydaysForRange
+import com.rogo.spending.tracker.exception.Error
+import com.rogo.spending.tracker.exception.SpendingTrackerException
 import com.rogo.spending.tracker.util.firstDayOfYear
 import com.rogo.spending.tracker.util.lastDayOfYear
 import org.springframework.stereotype.Service
@@ -26,5 +28,7 @@ class PaydayService(
     }
 
     fun getLatest(): Payday =
-        paydayRepository.findFirstByPaydayDateLessThanOrderByPaydayDateDesc(LocalDate.now()) ?: throw IllegalStateException() // TODO: throw appropriate standardized error
+        paydayRepository.findFirstByPaydayDateLessThanOrderByPaydayDateDesc(LocalDate.now()) ?: throw SpendingTrackerException(
+            Error.UNCONFIGURED_PAYDAY,
+        )
 }

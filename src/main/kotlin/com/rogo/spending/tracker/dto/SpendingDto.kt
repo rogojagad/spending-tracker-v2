@@ -14,15 +14,25 @@ data class CreateSpendingRequest(
 )
 
 data class GetManySpendingsRequest(
-    val categoryId: String,
-    val sourceId: String,
-    val descriptionKeywords: List<String>,
+    val categoryId: String? = null,
+    val sourceId: String? = null,
+    val descriptionKeywords: List<String>? = null,
     val createdAt: DateRangeFilter,
 ) {
     data class DateRangeFilter(
-        val fromInclusive: LocalDate,
-        val toExclusive: LocalDate,
+        val fromInclusive: LocalDate = LocalDate.now(),
+        val toExclusive: LocalDate = LocalDate.now().plusDays(1),
     )
+
+    fun descriptionKeywordsVectorQuery(): String =
+        this.descriptionKeywords
+            ?.map {
+                val split = it.split(" ")
+                when (split.size == 1) {
+                    true -> it
+                    else -> split.joinToString { " <-> " }
+                }
+            }?.joinToString { " | " } ?: ""
 }
 
 // Response

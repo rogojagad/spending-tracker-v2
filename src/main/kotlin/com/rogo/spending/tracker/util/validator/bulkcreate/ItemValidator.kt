@@ -1,8 +1,19 @@
-package com.rogo.spending.tracker.util.validator
+package com.rogo.spending.tracker.util.validator.bulkcreate
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
 import com.rogo.spending.tracker.entity.CategoryRepository
 import com.rogo.spending.tracker.entity.SourceRepository
+import com.rogo.spending.tracker.exception.Error
+import com.rogo.spending.tracker.util.validator.ValidationResult
+
+interface ItemValidator {
+    fun getFieldToValidate(): String
+
+    fun validate(
+        item: CreateSpendingRequest,
+        idx: Int,
+    ): ValidationResult
+}
 
 class CategoryValidator(
     private val categoryRepository: CategoryRepository,
@@ -14,7 +25,7 @@ class CategoryValidator(
         idx: Int,
     ): ValidationResult =
         when (categoryRepository.findById(item.categoryId).isEmpty) {
-            true -> ValidationResult.fail(idx, getFieldToValidate(), "${item.categoryId} does not exist")
+            true -> ValidationResult.fail(getFieldToValidate(), Error.CATEGORY_NOT_FOUND.message, idx)
             else -> ValidationResult.ok()
         }
 }
@@ -29,7 +40,7 @@ class SourceValidator(
         idx: Int,
     ): ValidationResult =
         when (sourceRepository.findById(item.sourceId).isEmpty) {
-            true -> ValidationResult.fail(idx, getFieldToValidate(), "${item.sourceId} does not exist")
+            true -> ValidationResult.fail(getFieldToValidate(), Error.SOURCE_NOT_FOUND.message, idx)
             else -> ValidationResult.ok()
         }
 }

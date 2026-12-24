@@ -4,6 +4,7 @@ import com.rogo.spending.tracker.dto.CreateSpendingRequest
 import com.rogo.spending.tracker.dto.GetManySpendingsRequest
 import com.rogo.spending.tracker.entity.CategoryRepository
 import com.rogo.spending.tracker.entity.GetManySpendingProjection
+import com.rogo.spending.tracker.entity.GetMonthlySummaryProjection
 import com.rogo.spending.tracker.entity.SourceRepository
 import com.rogo.spending.tracker.entity.Spending
 import com.rogo.spending.tracker.entity.SpendingRepository
@@ -52,4 +53,6 @@ class SpendingService(
 
         return spendingRepository.getMany(request)
     }
+
+    fun getMonthlySummaries(): List<GetMonthlySummaryProjection> = spendingRepository.getMonthlySummary()
 }

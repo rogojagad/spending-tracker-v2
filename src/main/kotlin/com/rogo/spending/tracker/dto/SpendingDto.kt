@@ -56,3 +56,14 @@ data class SpendingResponse(
             )
     }
 }
+
+data class GetMonthlySummaryResponse(
+    val month: LocalDate,
+    val summaries: List<AmountForCategory>,
+    val total: BigDecimal,
+) {
+    data class AmountForCategory(
+        val amount: BigDecimal,
+        val categoryName: String,
+    )
+}

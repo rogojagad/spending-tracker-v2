@@ -14,6 +14,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 @Entity(name = "spending")
@@ -55,12 +56,24 @@ data class GetManySpendingProjection(
     val sourceName: String,
 )
 
+data class GetMonthlySummaryProjection(
+    val amount: BigDecimal,
+    val categoryName: String,
+    val categoryPriority: Int,
+    val month: LocalDate,
+)
+
 @Repository
 interface SpendingRepository : JpaRepository<Spending, String> {
     @Query(
         """
         select
-          spending.id, spending.amount, spending.description, category.name as category_name, source.name as source_name, spending.created_at
+          spending.amount,
+          spending.id,
+          spending.description,
+          spending.created_at,
+          category.name as category_name,
+          source.name as source_name
         from spending
         join
           category on category.id = spending.category_id
@@ -84,4 +97,20 @@ interface SpendingRepository : JpaRepository<Spending, String> {
         nativeQuery = true,
     )
     fun getMany(params: GetManySpendingsRequest): List<GetManySpendingProjection>
+
+    @Query(
+        """
+    select 
+      date_trunc('month', spending.created_at) as month,
+      sum(spending.amount) as amount,
+      category.name as category_name,
+      category.priority as category_priority
+    from spending 
+    join category on category.id = spending.category_id
+    group by month, category_name, category_priority
+    order by month desc, category.priority asc
+    """,
+        nativeQuery = true,
+    )
+    fun getMonthlySummary(): List<GetMonthlySummaryProjection>
 }

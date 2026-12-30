@@ -1,9 +1,12 @@
 package com.rogo.spending.tracker.dto
 
 import com.rogo.spending.tracker.entity.Spending
+import com.rogo.spending.tracker.util.Constants.JAKARTA_TIMEZONE
+import com.rogo.spending.tracker.util.toInstant
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 // Request
 data class CreateSpendingRequest(
@@ -12,28 +15,6 @@ data class CreateSpendingRequest(
     val categoryId: String,
     val sourceId: String,
 )
-
-data class GetManySpendingsRequest(
-    val categoryId: String? = null,
-    val sourceId: String? = null,
-    val descriptionKeywords: List<String>? = null,
-    val createdAt: DateRangeFilter,
-) {
-    data class DateRangeFilter(
-        val fromInclusive: LocalDate = LocalDate.now(),
-        val toExclusive: LocalDate = LocalDate.now().plusDays(1),
-    )
-
-    fun descriptionKeywordsVectorQuery(): String =
-        this.descriptionKeywords
-            ?.map {
-                val split = it.split(" ")
-                when (split.size == 1) {
-                    true -> it
-                    else -> split.joinToString { " <-> " }
-                }
-            }?.joinToString { " | " } ?: ""
-}
 
 // Response
 data class SpendingResponse(
@@ -66,4 +47,44 @@ data class GetMonthlySummaryResponse(
         val amount: BigDecimal,
         val categoryName: String,
     )
+}
+
+// Misc
+data class GetManySpendingsParam(
+    val createdAt: DateRangeFilter, // must not be null to avoid DB dump, at the very least, we must specify time-range
+    val categoryId: String? = null,
+    val sourceId: String? = null,
+    val descriptionKeywords: List<String>? = null,
+) {
+    data class DateRangeFilter(
+        val fromInclusive: LocalDate = LocalDate.now(ZoneId.of(JAKARTA_TIMEZONE)),
+        val toExclusive: LocalDate = LocalDate.now(ZoneId.of(JAKARTA_TIMEZONE)).plusDays(1),
+    ) {
+        val fromInclusiveInstant: Instant get() = fromInclusive.toInstant()
+        val toExclusiveInstant: Instant get() = toExclusive.toInstant()
+    }
+
+    companion object {
+        fun from(
+            fromInclusive: LocalDate? = null,
+            toExclusive: LocalDate? = null,
+            categoryId: String?,
+            sourceId: String?,
+        ): GetManySpendingsParam =
+            GetManySpendingsParam(
+                categoryId = categoryId,
+                sourceId = sourceId,
+                createdAt = if (fromInclusive != null && toExclusive != null) DateRangeFilter(fromInclusive, toExclusive) else DateRangeFilter()
+            )
+    }
+
+    fun descriptionKeywordsVectorQuery(): String =
+        this.descriptionKeywords
+            ?.map {
+                val split = it.split(" ")
+                when (split.size == 1) {
+                    true -> it
+                    else -> split.joinToString { " <-> " }
+                }
+            }?.joinToString { " | " } ?: ""
 }

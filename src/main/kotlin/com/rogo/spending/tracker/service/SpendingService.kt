@@ -1,7 +1,7 @@
 package com.rogo.spending.tracker.service
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
-import com.rogo.spending.tracker.dto.GetManySpendingsRequest
+import com.rogo.spending.tracker.dto.GetManySpendingsParam
 import com.rogo.spending.tracker.entity.CategoryRepository
 import com.rogo.spending.tracker.entity.GetManySpendingProjection
 import com.rogo.spending.tracker.entity.GetMonthlySummaryProjection
@@ -42,7 +42,7 @@ class SpendingService(
         )
     }
 
-    fun getMany(request: GetManySpendingsRequest): List<GetManySpendingProjection> {
+    fun getMany(request: GetManySpendingsParam): List<GetManySpendingProjection> {
         val validationResult = getManySpendingsValidator.validate(request)
         if (validationResult.isFailed()) {
             throw SpendingTrackerException(

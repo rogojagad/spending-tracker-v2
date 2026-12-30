@@ -1,7 +1,7 @@
 package com.rogo.spending.tracker.entity
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
-import com.rogo.spending.tracker.dto.GetManySpendingsRequest
+import com.rogo.spending.tracker.dto.GetManySpendingsParam
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
@@ -83,12 +83,12 @@ interface SpendingRepository : JpaRepository<Spending, String> {
         and
           (spending.source_id = COALESCE(CAST(:#{#params.sourceId} AS uuid), spending.source_id))
         and
-          spending.created_at >= :#{#params.createdAt.fromInclusive}::timestamp
+          spending.created_at >= :#{#params.createdAt.fromInclusiveInstant}
         and
-          spending.created_at < :#{#params.createdAt.toExclusive}::timestamp
+          spending.created_at < :#{#params.createdAt.toExclusiveInstant}
         and case
-          when #{#params.descriptionKeywordsVectorQuery()} = '' THEN true
-          else to_tsvector('simple', spending.description) @@ to_tsquery('simple', #{#params.descriptionKeywordsVectorQuery()})
+          when :#{#params.descriptionKeywordsVectorQuery()} = '' THEN true
+          else to_tsvector('simple', spending.description) @@ to_tsquery('simple', :#{#params.descriptionKeywordsVectorQuery()})
         end
         order by
           spending.created_at desc,
@@ -96,7 +96,7 @@ interface SpendingRepository : JpaRepository<Spending, String> {
     """,
         nativeQuery = true,
     )
-    fun getMany(params: GetManySpendingsRequest): List<GetManySpendingProjection>
+    fun getMany(params: GetManySpendingsParam): List<GetManySpendingProjection>
 
     @Query(
         """

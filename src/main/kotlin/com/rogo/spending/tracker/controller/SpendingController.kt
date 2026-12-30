@@ -1,13 +1,17 @@
 package com.rogo.spending.tracker.controller
 
 import com.rogo.spending.tracker.dto.CreateSpendingRequest
+import com.rogo.spending.tracker.dto.GetManySpendingsParam
 import com.rogo.spending.tracker.dto.SpendingResponse
 import com.rogo.spending.tracker.service.SpendingService
 import jakarta.validation.Valid
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 
 @RestController
 @RequestMapping("/spendings")
@@ -18,4 +22,19 @@ class SpendingController(
     fun createManySpendings(
         @Valid @RequestBody request: List<CreateSpendingRequest>,
     ) = spendingService.createMany(request).map { SpendingResponse.fromSpending(it) }
+
+    @GetMapping
+    fun getManySpendings(
+        @RequestParam fromInclusive: LocalDate?,
+        @RequestParam toExclusive: LocalDate?,
+        @RequestParam categoryId: String?,
+        @RequestParam sourceId: String?,
+    ) = spendingService.getMany(
+        GetManySpendingsParam.from(
+            categoryId = categoryId,
+            sourceId = sourceId,
+            fromInclusive = fromInclusive,
+            toExclusive = toExclusive,
+        ),
+    )
 }

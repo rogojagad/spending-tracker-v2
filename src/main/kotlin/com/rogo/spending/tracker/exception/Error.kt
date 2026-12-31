@@ -24,5 +24,7 @@ enum class Error(
 
     // System Error
     INTERNAL_ERROR("STES0001", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error"),
-    UNCONFIGURED_PAYDAY("STES0002", HttpStatus.INTERNAL_SERVER_ERROR, "Payday configuration is not yet configured"),
+    UNCONFIGURED_PAYDAY("STES0002", HttpStatus.INTERNAL_SERVER_ERROR, "Payday configuration is not yet configured");
+
+    fun isClientError() = this.code.startsWith("STEC")
 }

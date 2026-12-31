@@ -38,4 +38,4 @@ data class Limit(
 }
 
 @Repository
-interface LimitRepository : JpaRepository<Limit, String>
+interface LimitRepository : JpaRepository<Limit, UUID>

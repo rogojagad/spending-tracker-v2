@@ -14,6 +14,8 @@ class BulkCreateSpendingValidator(
 ) : Validator<List<CreateSpendingRequest>> {
     private val validators = listOf(CategoryValidator(categoryRepository), SourceValidator(sourceRepository))
 
+    // not optimized due to N database call for each source and category, where N is number of records
+    // but bulk add is at most 10 records per addition, preferring simplicity to performance for now
     override fun validate(toValidate: List<CreateSpendingRequest>): ValidationResult =
         toValidate.foldIndexed(ValidationResult.ok()) { idx, acc, request ->
             acc.merge(

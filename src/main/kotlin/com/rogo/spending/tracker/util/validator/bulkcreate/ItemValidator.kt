@@ -24,9 +24,9 @@ class CategoryValidator(
         item: CreateSpendingRequest,
         idx: Int,
     ): ValidationResult =
-        when (categoryRepository.findById(item.categoryId.toString()).isEmpty) {
-            true -> ValidationResult.fail(getFieldToValidate(), Error.CATEGORY_NOT_FOUND.message, idx)
-            else -> ValidationResult.ok()
+        when (categoryRepository.existsById(item.categoryId)) {
+            false -> ValidationResult.fail(getFieldToValidate(), Error.CATEGORY_NOT_FOUND.message, item.categoryId, idx)
+            true -> ValidationResult.ok()
         }
 }
 
@@ -39,8 +39,8 @@ class SourceValidator(
         item: CreateSpendingRequest,
         idx: Int,
     ): ValidationResult =
-        when (sourceRepository.findById(item.sourceId.toString()).isEmpty) {
-            true -> ValidationResult.fail(getFieldToValidate(), Error.SOURCE_NOT_FOUND.message, idx)
-            else -> ValidationResult.ok()
+        when (sourceRepository.existsById(item.sourceId)) {
+            false -> ValidationResult.fail(getFieldToValidate(), Error.SOURCE_NOT_FOUND.message, item.sourceId, idx)
+            true -> ValidationResult.ok()
         }
 }

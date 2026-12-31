@@ -18,4 +18,4 @@ data class Source(
 )
 
 @Repository
-interface SourceRepository : JpaRepository<Source, String>
+interface SourceRepository : JpaRepository<Source, UUID>

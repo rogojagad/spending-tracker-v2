@@ -57,8 +57,8 @@ data class GetMonthlySummaryResponse(
 // Misc
 data class GetManySpendingsParam(
     val createdAt: DateRangeFilter, // must not be null to avoid DB dump, at the very least, we must specify time-range
-    val categoryId: String? = null,
-    val sourceId: String? = null,
+    val categoryId: UUID? = null,
+    val sourceId: UUID? = null,
     val descriptionKeywords: List<String>? = null,
 ) {
     data class DateRangeFilter(
@@ -73,8 +73,8 @@ data class GetManySpendingsParam(
         fun from(
             fromInclusive: LocalDate? = null,
             toExclusive: LocalDate? = null,
-            categoryId: String?,
-            sourceId: String?,
+            categoryId: UUID?,
+            sourceId: UUID?,
         ): GetManySpendingsParam =
             GetManySpendingsParam(
                 categoryId = categoryId,

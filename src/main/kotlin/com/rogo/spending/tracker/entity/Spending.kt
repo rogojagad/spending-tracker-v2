@@ -64,7 +64,7 @@ data class GetMonthlySummaryProjection(
 )
 
 @Repository
-interface SpendingRepository : JpaRepository<Spending, String> {
+interface SpendingRepository : JpaRepository<Spending, UUID> {
     @Query(
         """
         select

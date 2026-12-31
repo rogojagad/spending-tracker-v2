@@ -23,6 +23,7 @@ class GetManySpendingsValidator(
                     ValidationResult.fail(
                         GetManySpendingsParam::categoryId.name,
                         Error.CATEGORY_NOT_FOUND.message,
+                        it
                     ),
                 )
             }
@@ -34,6 +35,7 @@ class GetManySpendingsValidator(
                     ValidationResult.fail(
                         GetManySpendingsParam::sourceId.name,
                         Error.SOURCE_NOT_FOUND.message,
+                        it
                     ),
                 )
             }
@@ -41,7 +43,7 @@ class GetManySpendingsValidator(
 
         if (toValidate.createdAt.fromInclusive.isAfter(toValidate.createdAt.toExclusive)) {
             validationResult.merge(
-                ValidationResult.fail(GetManySpendingsParam::createdAt.name, Error.CREATED_AT_START_DATE_IS_AFTER_END_DATE.message),
+                ValidationResult.fail(GetManySpendingsParam::createdAt.name, Error.CREATED_AT_START_DATE_IS_AFTER_END_DATE.message, toValidate.createdAt.fromInclusive),
             )
         }
 

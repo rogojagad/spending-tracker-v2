@@ -22,4 +22,4 @@ data class Category(
 )
 
 @Repository
-interface CategoryRepository : JpaRepository<Category, String>
+interface CategoryRepository : JpaRepository<Category, UUID>

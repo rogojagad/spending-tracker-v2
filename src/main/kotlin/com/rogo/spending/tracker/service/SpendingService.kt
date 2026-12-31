@@ -34,8 +34,9 @@ class SpendingService(
 
         return spendingRepository.saveAll(
             createSpendingRequests.map {
-                val source = sourceRepository.findByIdOrNull(it.sourceId.toString())!!
-                val category = categoryRepository.findByIdOrNull(it.categoryId.toString())!!
+                // at this point, source and category existence by id already validated, safe for non-null coercion
+                val source = sourceRepository.findByIdOrNull(it.sourceId)!!
+                val category = categoryRepository.findByIdOrNull(it.categoryId)!!
 
                 Spending.from(it, category, source)
             },

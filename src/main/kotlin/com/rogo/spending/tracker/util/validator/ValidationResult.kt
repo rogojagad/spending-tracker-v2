@@ -6,6 +6,7 @@ data class ValidationResult(
     data class Error(
         val field: String,
         val message: String,
+        val value: Any,
         val index: Int?,
     )
 
@@ -19,7 +20,8 @@ data class ValidationResult(
         fun fail(
             field: String,
             message: String,
+            value: Any,
             index: Int? = null,
-        ) = ValidationResult(listOf(Error(field, message, index)))
+        ) = ValidationResult(listOf(Error(field, message, value, index)))
     }
 }

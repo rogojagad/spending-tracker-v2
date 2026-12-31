@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
+import java.util.UUID
 
 @RestController
 @RequestMapping("/spendings")
@@ -28,8 +29,8 @@ class SpendingController(
     fun getManySpendings(
         @RequestParam fromInclusive: LocalDate?,
         @RequestParam toExclusive: LocalDate?,
-        @RequestParam categoryId: String?,
-        @RequestParam sourceId: String?,
+        @RequestParam categoryId: UUID?,
+        @RequestParam sourceId: UUID?,
     ) = spendingService.getMany(
         GetManySpendingsParam.from(
             categoryId = categoryId,

@@ -37,4 +37,4 @@ data class LimitSnapshot(
 )
 
 @Repository
-interface LimitSnapshotRepository : JpaRepository<LimitSnapshot, String>
+interface LimitSnapshotRepository : JpaRepository<LimitSnapshot, UUID>

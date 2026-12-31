@@ -27,6 +27,7 @@ object Versions {
     const val LOGBOOK = "4.0.2"
     const val LOGSTASH = "8.1"
     const val JACKSON_JSR310 = "2.22.3"
+    const val FAST_CSV = "4.4.1"
 }
 
 configurations {
@@ -62,6 +63,7 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:${Versions.KOTLIN_LOGGING}")
     implementation("net.logstash.logback:logstash-logback-encoder:${Versions.LOGSTASH}")
     implementation("org.zalando:logbook-spring-boot-starter:${Versions.LOGBOOK}")
+    implementation("de.siegmar:fastcsv:${Versions.FAST_CSV}")
 
     // Test
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")

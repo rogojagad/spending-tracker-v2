@@ -55,5 +55,5 @@ class SpendingService(
         return spendingRepository.getMany(request)
     }
 
-    fun getMonthlySummaries(): List<GetMonthlySummaryProjection> = spendingRepository.getMonthlySummary()
+    fun getMonthlySummary(): List<GetMonthlySummaryProjection> = spendingRepository.getMonthlySummary()
 }

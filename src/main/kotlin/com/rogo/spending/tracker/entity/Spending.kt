@@ -14,7 +14,6 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.math.BigDecimal
 import java.time.Instant
-import java.time.LocalDate
 import java.util.UUID
 
 @Entity(name = "spending")
@@ -59,8 +58,8 @@ data class GetManySpendingProjection(
 data class GetMonthlySummaryProjection(
     val amount: BigDecimal,
     val categoryName: String,
-    val categoryPriority: Int,
-    val month: LocalDate,
+    val categoryPriority: Short,
+    val month: Instant,
 )
 
 @Repository
@@ -100,17 +99,17 @@ interface SpendingRepository : JpaRepository<Spending, UUID> {
 
     @Query(
         """
-    select 
-      date_trunc('month', spending.created_at) as month,
-      sum(spending.amount) as amount,
-      category.name as category_name,
-      category.priority as category_priority
-    from spending 
-    join category on category.id = spending.category_id
-    group by month, category_name, category_priority
-    order by month desc, category.priority asc
-    """,
-        nativeQuery = true,
+        select new com.rogo.spending.tracker.entity.GetMonthlySummaryProjection(
+            sum(s.amount),
+            c.name,
+            c.priority,
+            truncate(s.createdAt, month)
+        )
+        from spending s
+        join s.category c
+        group by truncate(s.createdAt, month), c.name, c.priority
+        order by truncate(s.createdAt, month) desc, c.priority asc
+    """
     )
     fun getMonthlySummary(): List<GetMonthlySummaryProjection>
 }

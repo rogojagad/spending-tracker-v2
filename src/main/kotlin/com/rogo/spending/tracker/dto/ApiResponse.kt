@@ -30,7 +30,7 @@ data class InvalidPayloadApiErrorResponse(
 data class ApiErrorResponse(
     val code: String,
     val message: String,
-    val errors: Any? = null
+    val errors: Any? = null,
 ) {
     companion object {
         fun from(error: Error): ApiErrorResponse = ApiErrorResponse(code = error.code, message = error.message)

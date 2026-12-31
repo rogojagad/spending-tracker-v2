@@ -44,7 +44,7 @@ data class SpendingResponse(
 }
 
 data class GetMonthlySummaryResponse(
-    val month: LocalDate,
+    val month: Instant,
     val summaries: List<AmountForCategory>,
     val total: BigDecimal,
 ) {

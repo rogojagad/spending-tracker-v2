@@ -1,4 +1,4 @@
-package com.rogo.spending.tracker.web
+package com.rogo.spending.tracker.controller
 
 import com.rogo.spending.tracker.entity.Source
 import com.rogo.spending.tracker.service.SourceService

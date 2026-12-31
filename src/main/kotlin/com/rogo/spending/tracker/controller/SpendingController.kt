@@ -5,6 +5,7 @@ import com.rogo.spending.tracker.dto.GetManySpendingsParam
 import com.rogo.spending.tracker.dto.SpendingResponse
 import com.rogo.spending.tracker.service.SpendingService
 import jakarta.validation.Valid
+import jakarta.validation.constraints.NotEmpty
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -18,9 +19,9 @@ import java.time.LocalDate
 class SpendingController(
     private val spendingService: SpendingService,
 ) {
-    @PostMapping
+    @PostMapping("/bulk")
     fun createManySpendings(
-        @Valid @RequestBody request: List<CreateSpendingRequest>,
+        @RequestBody @NotEmpty request: List<@Valid CreateSpendingRequest>,
     ) = spendingService.createMany(request).map { SpendingResponse.fromSpending(it) }
 
     @GetMapping

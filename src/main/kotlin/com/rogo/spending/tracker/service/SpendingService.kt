@@ -34,8 +34,8 @@ class SpendingService(
 
         return spendingRepository.saveAll(
             createSpendingRequests.map {
-                val source = sourceRepository.findByIdOrNull(it.sourceId)!!
-                val category = categoryRepository.findByIdOrNull(it.categoryId)!!
+                val source = sourceRepository.findByIdOrNull(it.sourceId.toString())!!
+                val category = categoryRepository.findByIdOrNull(it.categoryId.toString())!!
 
                 Spending.from(it, category, source)
             },

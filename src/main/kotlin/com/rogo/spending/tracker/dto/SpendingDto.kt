@@ -3,17 +3,22 @@ package com.rogo.spending.tracker.dto
 import com.rogo.spending.tracker.entity.Spending
 import com.rogo.spending.tracker.util.Constants.JAKARTA_TIMEZONE
 import com.rogo.spending.tracker.util.toInstant
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Positive
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 
 // Request
 data class CreateSpendingRequest(
+    @field:Positive(message = "`amount` must be positive")
     val amount: BigDecimal,
+    @field:NotBlank(message = "`description` cannot be blank")
     val description: String,
-    val categoryId: String,
-    val sourceId: String,
+    val categoryId: UUID,
+    val sourceId: UUID,
 )
 
 // Response
@@ -74,7 +79,14 @@ data class GetManySpendingsParam(
             GetManySpendingsParam(
                 categoryId = categoryId,
                 sourceId = sourceId,
-                createdAt = if (fromInclusive != null && toExclusive != null) DateRangeFilter(fromInclusive, toExclusive) else DateRangeFilter()
+                createdAt =
+                    if (fromInclusive != null &&
+                        toExclusive != null
+                    ) {
+                        DateRangeFilter(fromInclusive, toExclusive)
+                    } else {
+                        DateRangeFilter()
+                    },
             )
     }
 

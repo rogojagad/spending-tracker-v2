@@ -24,7 +24,7 @@ class CategoryValidator(
         item: CreateSpendingRequest,
         idx: Int,
     ): ValidationResult =
-        when (categoryRepository.findById(item.categoryId).isEmpty) {
+        when (categoryRepository.findById(item.categoryId.toString()).isEmpty) {
             true -> ValidationResult.fail(getFieldToValidate(), Error.CATEGORY_NOT_FOUND.message, idx)
             else -> ValidationResult.ok()
         }
@@ -39,7 +39,7 @@ class SourceValidator(
         item: CreateSpendingRequest,
         idx: Int,
     ): ValidationResult =
-        when (sourceRepository.findById(item.sourceId).isEmpty) {
+        when (sourceRepository.findById(item.sourceId.toString()).isEmpty) {
             true -> ValidationResult.fail(getFieldToValidate(), Error.SOURCE_NOT_FOUND.message, idx)
             else -> ValidationResult.ok()
         }

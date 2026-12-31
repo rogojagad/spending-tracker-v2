@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.HandlerMethodValidationException
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 
 @RestControllerAdvice
 class GenericControllerAdvice {
@@ -47,14 +48,22 @@ class GenericControllerAdvice {
         return ResponseEntity.badRequest().body(InvalidPayloadApiErrorResponse.from(Error.INVALID_PAYLOAD, detail))
     }
 
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
+    fun handleTypeMismatch(e: MethodArgumentTypeMismatchException): ResponseEntity<ApiErrorResponse> = ResponseEntity
+        .badRequest()
+        .body(ApiErrorResponse.from(Error.INVALID_PAYLOAD)).also {
+            logger.warn { e }
+        }
+
     @ExceptionHandler(SpendingTrackerException::class)
     fun handleBusinessException(e: SpendingTrackerException): ResponseEntity<ApiErrorResponse> = ResponseEntity(
         ApiErrorResponse(e.error.code, e.error.message, e.details), e.error.httpStatus
-    )
+    ).also { logger.warn { e } }
 
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception::class)
-    fun fallback(ex: Exception): ResponseEntity<ApiErrorResponse> {
-        logger.error { ex }
-        return ResponseEntity.internalServerError().body(ApiErrorResponse.from(Error.INTERNAL_ERROR))
-    }
+    fun fallback(ex: Exception): ResponseEntity<ApiErrorResponse> =
+        ResponseEntity.internalServerError().body(ApiErrorResponse.from(Error.INTERNAL_ERROR)).also { logger.error { ex } }
+
 }
